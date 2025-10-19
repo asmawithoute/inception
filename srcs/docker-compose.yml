@@ -1,0 +1,45 @@
+services:
+  nginx:
+    build: requirements/nginx
+    ports:
+      - "8080:433"
+    volumes:
+      - WordPress:/home/sgouzi/data
+    networks:
+      - test
+  mariadb:
+    build: requirements/mariadb
+    env_file:
+      - .env
+    volumes:
+      - DB:/home/sgouzi/data/DB
+    networks:
+      - test
+  wordpress:
+    build: requirements/wordpress
+    env_file: .env
+    ports:
+      - 9000:9000
+    environment:
+      - WORDPRESS_DB_HOST=mariadb:3306
+      - WORDPRESS_DB_USER=$MYSQL_USER
+      - WORDPRESS_DB_PASSWORD=$MYSQL_PASSWORD
+      - WORDPRESS_DB_NAME=WordPress
+    links:
+      - mariadb
+      - nginx
+    volumes:
+      - WordPress:/home/sgouzi/data
+    networks:
+      - test
+
+volumes:
+  DB:
+  WordPress:
+    driver_opts:
+            type: none
+            device: /home/sgouzi/data/wordpress
+            o: bind
+
+networks:
+  test:

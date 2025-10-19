@@ -1,0 +1,35 @@
+FROM alpine
+
+RUN apk update
+
+RUN apk add wget
+
+RUN apk add zsh
+RUN apk add bash
+
+RUN apk add openrc
+
+RUN apk add --no-cache php83-fpm
+RUN apk add mariadb-client
+# RUN mysql_install_db --user=mysql --datadir=/var/lib/mysql
+# RUN rc-service php-fpm start
+# RUN rc-update add php-fpm
+RUN     apk add php83-fpm php83-common php83-cli php83-opcache php83-gd php83-curl php83-mbstring php83-xml php83-mysqli php83-pdo php83-pdo_mysql php83-json
+
+
+COPY conf/php.conf /etc/php83/php-fpm.conf
+
+# # RUN rc-service php-fpm restart
+# RUN mkdir /var/run/php
+# # RUN mkdir ./tools/wordpress
+WORKDIR /home/sgouzi/data/wordpress
+
+RUN wget https://wordpress.org/latest.zip 
+
+RUN unzip  latest.zip
+
+WORKDIR /
+
+COPY conf/wp-config-docker.php /home/sgouzi/data/wordpress/wordpress/wp-config.php
+
+ENTRYPOINT ["/usr/sbin/php-fpm83", "-F"]
