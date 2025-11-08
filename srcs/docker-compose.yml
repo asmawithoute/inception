@@ -1,45 +1,59 @@
 services:
   nginx:
-    build: requirements/nginx
+    build: ./requirements/nginx
     ports:
-      - "8080:433"
+      - "443:443"
     volumes:
-      - WordPress:/home/sgouzi/data
+      - WordPress:/home/asma/data/wordpress
     networks:
       - test
+    depends_on:
+      - wordpress
+    restart: always
   mariadb:
-    build: requirements/mariadb
-    env_file:
-      - .env
+    build: ./requirements/mariadb
+    ports:
+      - "3306:3306"
+    env_file: .env
+    environment:
+      - MYSQL_DATABASE=wordpress
+      - MYSQL_USER=$MYSQL_USER
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
     volumes:
-      - DB:/home/sgouzi/data/DB
+      - /home/asma/data/DB:/var/lib/mysql
     networks:
       - test
+    restart: always
   wordpress:
-    build: requirements/wordpress
+    build: ./requirements/wordpress
     env_file: .env
     ports:
-      - 9000:9000
+      - "9000:9000"
+    depends_on:
+      - mariadb
     environment:
       - WORDPRESS_DB_HOST=mariadb:3306
-      - WORDPRESS_DB_USER=$MYSQL_USER
-      - WORDPRESS_DB_PASSWORD=$MYSQL_PASSWORD
-      - WORDPRESS_DB_NAME=WordPress
-    links:
-      - mariadb
-      - nginx
+      - WORDPRESS_DB_USER=${MYSQL_USER}
+      - WORDPRESS_DB_PASSWORD=${MYSQL_PASSWORD}
+      - WORDPRESS_DB_NAME=wordpress
     volumes:
-      - WordPress:/home/sgouzi/data
+      - WordPress:/home/asma/data/wordpress
     networks:
       - test
+    restart: always
 
 volumes:
-  DB:
   WordPress:
     driver_opts:
             type: none
-            device: /home/sgouzi/data/wordpress
+            device: /home/asma/data/wordpress
+            o: bind
+  DB:
+    driver_opts:
+            type: none
+            device: /home/asma/data/DB
             o: bind
 
 networks:
-  test:
+  test: {}

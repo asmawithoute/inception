@@ -1,15 +1,36 @@
-#!/bin/sh
+#!/bin/bash
 
-# Set safe permissions
-mkdir -p /run/mysqld
-chown mysql:mysql /run/mysqld
-chown -R mysql:mysql /var/lib/mysql
+set -e
 
-mysql -u root -p
-CREATE DATABASE wordpress;
-CREATE USER 'asma'@'localhost' IDENTIFIED BY 'asma';
-GRANT ALL PRIVILEGES ON wordpress.* TO 'asma'@'localhost';
-FLUSH PRIVILEGES;
-EXIT
-# Start MariaDB
-exec mysqld --user=mysql --console
+# Initialize database if it doesn't exist
+if [ ! -d "/var/lib/mysql/mysql" ]; then
+    echo "Initializing MariaDB database..."
+    mariadb-install-db --user=mysql --datadir=/var/lib/mysql
+    chown -R mysql:mysql /var/lib/mysql
+fi
+
+# Start MariaDB temporarily to run setup commands
+mysqld_safe --user=mysql &
+
+# Wait for MariaDB to start
+for i in {1..30}; do
+    if mysql -e 'SELECT 1' 2>/dev/null; then
+        break
+    fi
+    echo "Waiting for MariaDB to start..."
+    sleep 2
+done
+
+# Run setup commands
+echo "Setting up database and users..."
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS wordpress;"
+mysql -u root -e "CREATE USER IF NOT EXISTS 'asma'@'%' IDENTIFIED BY 'asma';"
+mysql -u root -e "GRANT ALL PRIVILEGES ON *.* TO 'asma'@'%';"
+mysql -u root -e "FLUSH PRIVILEGES;"
+
+# Stop the temporary instance
+mysqladmin -u root shutdown
+
+# Start MariaDB in foreground (this keeps the container running)
+echo "Starting MariaDB in foreground..."
+exec mysqld --user=mysql
