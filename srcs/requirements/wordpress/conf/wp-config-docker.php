@@ -39,25 +39,16 @@ if (!function_exists('getenv_docker')) {
 	}
 }
 
-// ** Database settings - You can get this info from your web host ** //
-/** The name of the database for WordPress */
-define( 'DB_NAME', 'wordpress');
-// ``>
+define( 'DB_NAME', getenv_docker('WORDPRESS_DB_NAME', 'wordpress') );
 
 /** Database username */
-define( 'DB_USER', 'asma');
+define( 'DB_USER', getenv_docker('WORDPRESS_DB_ROOT', 'asma') );
 
 /** Database password */
-define( 'DB_PASSWORD', 'asma' );
-
-/**
- * Docker image fallback values above are sourced from the official WordPress installation wizard:
- * https://github.com/WordPress/WordPress/blob/1356f6537220ffdc32b9dad2a6cdbe2d010b7a88/wp-admin/setup-config.php#L224-L238
- * (However, using "example username" and "example password" in your database is strongly discouraged.  Please use strong, random credentials!)
- */
+define( 'DB_PASSWORD', getenv_docker('WORDPRESS_DB_ROOT_PASSWORD', 'asma') );
 
 /** Database hostname */
-define( 'DB_HOST',  'mariadb:3306' );
+define( 'DB_HOST', getenv_docker('WORDPRESS_DB_HOST', 'mariadb:3306') );
 
 /** Database charset to use in creating database tables. */
 define( 'DB_CHARSET', getenv_docker('WORDPRESS_DB_CHARSET', 'utf8mb4') );

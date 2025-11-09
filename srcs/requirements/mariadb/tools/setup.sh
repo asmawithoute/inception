@@ -21,11 +21,12 @@ for i in {1..30}; do
     sleep 2
 done
 
-# Run setup commands
-echo "Setting up database and users..."
+MYSQL_ROOT=$(cat /run/secrets/db_root)
+MYSQL_ROOT_PASSWORD=$(cat /run/secrets/db_root_password)
+
 mysql -u root -e "CREATE DATABASE IF NOT EXISTS wordpress;"
-mysql -u root -e "CREATE USER IF NOT EXISTS 'asma'@'%' IDENTIFIED BY 'asma';"
-mysql -u root -e "GRANT ALL PRIVILEGES ON *.* TO 'asma'@'%';"
+mysql -u root -e "CREATE USER IF NOT EXISTS '${MYSQL_ROOT}'@'%' IDENTIFIED BY '${MYSQL_ROOT_PASSWORD}';"
+mysql -u root -e "GRANT ALL PRIVILEGES ON wordpress.* TO '${MYSQL_ROOT}'@'%';"
 mysql -u root -e "FLUSH PRIVILEGES;"
 
 # Stop the temporary instance

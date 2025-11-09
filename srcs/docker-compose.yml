@@ -14,12 +14,10 @@ services:
     build: ./requirements/mariadb
     ports:
       - "3306:3306"
+    secrets:
+      - db_root
+      - db_root_password
     env_file: .env
-    environment:
-      - MYSQL_DATABASE=wordpress
-      - MYSQL_USER=$MYSQL_USER
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
-      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
     volumes:
       - /home/asma/data/DB:/var/lib/mysql
     networks:
@@ -30,18 +28,31 @@ services:
     env_file: .env
     ports:
       - "9000:9000"
+    secrets:
+      - db_user
+      - db_root
+      - db_root_password
+      - db_password
     depends_on:
       - mariadb
     environment:
-      - WORDPRESS_DB_HOST=mariadb:3306
-      - WORDPRESS_DB_USER=${MYSQL_USER}
-      - WORDPRESS_DB_PASSWORD=${MYSQL_PASSWORD}
-      - WORDPRESS_DB_NAME=wordpress
+      - WORDPRESS_DB_HOST=${WORDPRESS_DB_HOST}
+      - WORDPRESS_DB_NAME=${MYSQL_DATABASE}
     volumes:
       - WordPress:/home/asma/data/wordpress
     networks:
       - test
     restart: always
+
+secrets:
+  db_root:
+    file: ../secrets/root.txt
+  db_user:
+    file: ../secrets/credentials.txt
+  db_password:
+    file: ../secrets/db_password.txt
+  db_root_password:
+    file: ../secrets/db_root_password.txt
 
 volumes:
   WordPress:

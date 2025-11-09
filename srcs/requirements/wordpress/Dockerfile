@@ -17,7 +17,7 @@ RUN apk add mariadb-client
 # RUN rc-service php-fpm start
 # RUN rc-update add php-fpm
 RUN apk add php83-fpm php83-common php83-cli php83-opcache php83-gd php83-curl php83-mbstring php83-xml php83-mysqli php83-pdo php83-pdo_mysql php83-json php83-phar
-
+RUN ln -s /usr/bin/php83 /usr/bin/php
 
 COPY conf/php.conf /etc/php83/php-fpm.conf
 

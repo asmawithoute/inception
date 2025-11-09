@@ -16,7 +16,7 @@ RUN mkdir -p /var/lib/mysql
 
 EXPOSE 3306
 
-COPY conf/setup.sh /setup.sh
+COPY tools/setup.sh /setup.sh
 
 COPY conf/my.conf /etc/my.cnf
 
@@ -24,7 +24,7 @@ RUN chmod 777 /setup.sh
 
 RUN chown mysql:mysql /setup.sh
 
-COPY conf/file.sql /file.sql
+COPY tools/file.sql /file.sql
 # RUN mariadb-install-db --user=mysql --datadir=/var/lib/mariadb
 
 ENTRYPOINT ["./setup.sh"]
