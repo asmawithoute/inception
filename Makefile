@@ -1,4 +1,5 @@
-all: up
+all: 
+	docker compose -f ./srcs/docker-compose.yml up
 
 up:
 	mkdir /home/asma/data/DB /home/asma/data/wordpress
